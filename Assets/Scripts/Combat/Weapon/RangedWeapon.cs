@@ -23,8 +23,20 @@ namespace Combat
             var projectile = instance.GetComponent<ProjectileMover>();
             var hit = instance.GetComponent<ProjectileHit>();
 
+            int damage = data != null ? data.damage : 1;
+
+            // [Random 課] 拿武器的角色身上有 CritRoller（Player）才會暴擊
+            var crit = GetComponentInParent<RandomLab.CritRoller>();
+            if (crit != null && crit.RollCrit())
+            {
+                damage = Mathf.RoundToInt(damage * crit.DamageMultiplier);
+                instance.transform.localScale *= 1.8f;
+                foreach (var sr in instance.GetComponentsInChildren<SpriteRenderer>())
+                    sr.color = new Color(1f, 0.85f, 0.1f);
+            }
+
             if (hit != null)
-                hit.Initialize(owner.ValidTargetTag, data != null ? data.damage : 1);
+                hit.Initialize(owner.ValidTargetTag, damage);
 
             if (projectile != null)
             {

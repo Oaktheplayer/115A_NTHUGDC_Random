@@ -17,6 +17,9 @@ namespace Enemy
         public static event Action OnCountChanged;
         public static event Action OnAllEnemiesDefeated;
 
+        /// <summary>[Random 課] EnemySpawner 開著時設成 false：敵人會一直補，殺光不算贏。</summary>
+        public static bool WinEnabled = true;
+
         [SerializeField] private bool logWin = true;
 
         private void Awake()
@@ -60,7 +63,7 @@ namespace Enemy
 
             OnCountChanged?.Invoke();
 
-            if (Living.Count == 0)
+            if (Living.Count == 0 && WinEnabled)
             {
                 OnAllEnemiesDefeated?.Invoke();
                 if (instance == null || instance.logWin)

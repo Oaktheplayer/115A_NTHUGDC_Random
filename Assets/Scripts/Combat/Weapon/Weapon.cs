@@ -13,6 +13,7 @@ namespace Combat
         private int currentAmmo;
         private float reloadTimer;
         private WeaponPickup pickup;
+        private RandomLab.AmmoReserve reserve;
 
         public WeaponData Data => data;
         public WeaponOwner Owner => owner;
@@ -125,6 +126,7 @@ namespace Combat
 
             IsEquipped = true;
             owner.ConfigureForHolder(holderTag);
+            reserve = holder.GetComponentInParent<RandomLab.AmmoReserve>();
             ClearAmmo();
 
             if (pickup != null)
@@ -141,6 +143,7 @@ namespace Combat
                 transform.position = worldPosition;
 
             IsEquipped = false;
+            reserve = null;
 
             if (pickup != null)
                 pickup.enabled = true;
@@ -173,8 +176,19 @@ namespace Combat
                 return;
             }
 
+            // [Random 課] 有備彈的角色（Player）回彈要從備彈扣；備彈 0 發就不會回。
+            // 沒有 AmmoReserve 的角色（敵人）= 無限，跟原本一樣。
+            if (reserve != null && !reserve.Infinite && reserve.Amount <= 0)
+            {
+                reloadTimer = 0f;
+                return;
+            }
+
             reloadTimer += deltaTime;
             if (reloadTimer < data.reloadTimePerAmmo)
+                return;
+
+            if (reserve != null && !reserve.TryConsume())
                 return;
 
             currentAmmo++;

@@ -165,7 +165,12 @@ namespace RandomLab
             // - Ammo：比例 = AmmoRatio（備彈 / 備彈上限）
             // - Health：比例 = HealthRatio（血量 / 最大血量）
             // - 其他（Nothing）：倍率 1
-            return 1f;
+            return entry.kind switch
+            {
+                LootKind.Ammo => 1f + dynamicStrength * (1f - AmmoRatio),
+                LootKind.Health => 1f + dynamicStrength * (1f - HealthRatio),
+                _ => 1f
+            };
         }
 
         private float AmmoRatio => playerAmmo != null ? playerAmmo.Ratio : 1f;

@@ -28,7 +28,9 @@ namespace RandomLab
             // 1. 如果這一次是第 PityLimit 次（FailCount + 1 >= PityLimit），直接算中
             // 2. 否則照 NominalChance 擲一次
             // 3. 中了：FailCount 歸零；沒中：FailCount + 1
-            return false;
+            bool hit = FailCount + 1 >= PityLimit || Random.value < NominalChance;
+            FailCount = hit ? 0 : FailCount + 1;
+            return hit;
         }
 
         public void Reset()

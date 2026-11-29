@@ -34,7 +34,23 @@ namespace RandomLab
             // 2. 擲一個 [0, total) 的數 r（Random.value * total）
             // 3. 從第一項開始把權重往上累加，第一個讓累加值 > r 的就是答案
             //    想像把每一項排成一條線、長度是它的權重，然後隨機射一支飛鏢
-            return default;
+            float total = 0f;
+            for (int i = 0; i < items.Count; i++)
+                total += EffectiveWeight(i, weightModifier);
+
+            if (total <= 0f)
+                return default;
+
+            float r = Random.value * total;
+            float cumulative = 0f;
+            for (int i = 0; i < items.Count; i++)
+            {
+                cumulative += EffectiveWeight(i, weightModifier);
+                if (r < cumulative)
+                    return items[i];
+            }
+
+            return items[items.Count - 1];
         }
 
         /// <summary>某一項目前的機率（統計面板用，給好的）。</summary>

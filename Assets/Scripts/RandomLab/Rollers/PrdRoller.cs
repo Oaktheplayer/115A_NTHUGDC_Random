@@ -31,6 +31,13 @@ namespace RandomLab
             // 1. 這一次的機率是 C × attempt（上面的 CurrentChance 已經算好了）
             // 2. 中了：attempt 回到 1，回傳 true
             // 3. 沒中：attempt + 1，回傳 false
+            if (Random.value < CurrentChance)
+            {
+                attempt = 1;
+                return true;
+            }
+
+            attempt++;
             return false;
         }
 

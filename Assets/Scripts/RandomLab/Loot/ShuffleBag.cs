@@ -27,7 +27,13 @@ namespace RandomLab
             // TODO [RNG-2] (1/2) 抽一個
             // 1. remaining 空了就呼叫 Refill()
             // 2. 拿出 remaining 的最後一個（從尾巴拿，RemoveAt 比較快），回傳它
-            return default;
+            if (remaining.Count == 0)
+                Refill();
+
+            int last = remaining.Count - 1;
+            T item = remaining[last];
+            remaining.RemoveAt(last);
+            return item;
         }
 
         public void Refill()
@@ -38,6 +44,11 @@ namespace RandomLab
             // TODO [RNG-2] (2/2) 用 Fisher–Yates 洗牌
             // 從最後一格往前走：每一格 i 跟 [0, i] 裡隨機一格交換。
             // 提示：Random.Range(0, i + 1)（int 版本不含上限）
+            for (int i = remaining.Count - 1; i > 0; i--)
+            {
+                int j = Random.Range(0, i + 1);
+                (remaining[i], remaining[j]) = (remaining[j], remaining[i]);
+            }
         }
     }
 }
